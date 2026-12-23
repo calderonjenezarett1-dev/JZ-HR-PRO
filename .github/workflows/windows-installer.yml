@@ -1,1 +1,55 @@
+: Windows Installer
 
+on:
+
+  workflow_dispatch:
+
+  push:
+
+    branches:
+
+      - main
+
+jobs:
+
+  build:
+
+    runs-on: windows-latest
+
+    steps:
+
+      - name: Descargar proyecto
+
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 17
+
+        uses: actions/setup-java@v4
+
+        with:
+
+          distribution: temurin
+
+          java-version: '17'
+
+      - name: Compilar proyecto
+
+        run: mvn clean package -DskipTests
+
+      - name: Instalar Inno Setup
+
+        run: choco install innosetup -y
+
+      - name: Crear instalador
+
+        run: iscc setup.iss
+
+      - name: Guardar instalador
+
+        uses: actions/upload-artifact@v4
+
+        with:
+
+          name: JZ-HR-Pro-Setup
+
+          path: output/*.exe
